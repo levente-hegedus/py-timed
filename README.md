@@ -3,17 +3,17 @@
 This is a simple python package designed as an alternative to timeit's repeat function.
 ## Usage:
 - Terminal download via:
-  ```
+  ```powershell
   pip install -i https://test.pypi.org/simple/ py-timed
   ```
 - Python file:
-  ```
+  ```python
   from py_timed import timed
   help(timed.measure)
   ```
 
 ## Example file:
-```
+```python
 # For version 0.0.1, replace 'timed' with 'main'
 from py_timed timed
 
