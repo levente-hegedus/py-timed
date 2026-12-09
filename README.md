@@ -15,7 +15,7 @@ This is a simple python package designed as an alternative to timeit's repeat fu
 ## Example file:
 ```python
 # For version 0.0.1, replace 'timed' with 'main'
-from py_timed timed
+from py_timed import timed
 
 def test_func(count, toprint):                                                                                       
     for i in range(count):                                                                                           
