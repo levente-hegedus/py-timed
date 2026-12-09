@@ -1,7 +1,39 @@
 # py-timed
 ## Summary :
 This is a simple python package designed as an alternative to timeit's repeat function.
-## Contents :
+## Usage:
+- Terminal download via:
+  ```
+  pip install -i https://test.pypi.org/simple/ py-timed
+  ```
+- Python file:
+  ```
+  from py_timed import timed
+  help(timed.measure)
+  ```
+
+## Example file:
+```
+# For version 0.0.1, replace 'timed' with 'main'
+from py_timed timed
+
+def test_func(count, toprint):                                                                                       
+    for i in range(count):                                                                                           
+        pass                                                                                                         
+    print(toprint)                                                                                                   
+    return 1,2,3                                                                                                     
+                                   
+def noargs_test():
+    for i in range(10000):
+        pass
+    return 4,5,6
+
+times,results = timed.measure(func=test_func, args=(10,"hello"), repeat=5, scientific=True,output=True)
+times,results = timed.measure(func=range, args=(10), repeat=3, scientific=True,output=True)
+times,results = timed.measure(func=noargs_test, repeat=3, scientific=True,output=True)
+```
+
+## Package Contents :
 The package includes the following :
 
  - **class "Timer"** 
