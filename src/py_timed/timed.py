@@ -17,8 +17,8 @@ class Timer:
         self.end_time = perf_counter() - self.start_time
         self.time = self.end_time
     
-    def out_time(self, scientific=False):
-        if not scientific: return self.time
+    def out_time(self, short=False):
+        if not short: return self.time
         return f"{self.time:.2e}"
 
 def output_table(title,times,results):
@@ -26,7 +26,7 @@ def output_table(title,times,results):
     Outputs a table of times and results for the timed library
     Variables:
     title: the title of the section being outputted
-        default='Function'
+        no default, must be inputted
         example input:
             'TestFunction' - Outputs something like '----- TestFunction -----'
     times: A list of the times recorded by measure() as a string
@@ -42,7 +42,7 @@ def output_table(title,times,results):
         print(f"Time: {times[index]:<20}Output: {results[index]}")
 
 # Recreation of timeit.repeat but better
-def measure(func, args=None, repeat=3,scientific=True,output=True):
+def measure(func, args=None, repeat=1,short=True,output=True,canPrint=False):
     """
     Measures the time it takes a function to run.
     Variables:
@@ -55,37 +55,43 @@ def measure(func, args=None, repeat=3,scientific=True,output=True):
             example input:
             'func(a,b,c)' - args would be '(1,2,3)'
         repeat: how many times the process occurs
-            default=3
+            default=1
             example input:
             5 - runs the function and times it 5 times
-        scientific: whether to output in scientific notation
+        short: whether to output shortened to 3 digits
+        (scientific notation regardless, can convert to float manually)
             default=True
             example input:
-            True - may output something like 3.14e-05
-            False - will output as a float in seconds
+            True - may output something like 3.64214647442e-05
+            False - will output in a shorter format like 3.64e-05
         output: whether to output a table of results afterwards
             default=True
-            example input:
-            True - outputs a table
-            False - doesn't output a table
+        canPrint: toggles whether stdout is suppressed during the function call
+            default=False
     """
     times = []
     results = [[] for _ in range(repeat)]
-    with suppress_stdout():
+    with suppress_stdout(canPrint):
         for i in range(repeat):
             ti = Timer()
             if not args:
                 ti.start_timer()
-                results[i] += func()
+                try:
+                    results[i] += func()
+                except TypeError: pass # NoneType was returned
             else: 
                 try:
                     ti.start_timer()
-                    results[i] += func(*args) # Unpack the tuple into multiple arguments               
+                    try:
+                        results[i] += func(*args) # Unpack the tuple into multiple arguments   
+                    except TypeError: pass # NoneType was returned
                 except TypeError: # Starred arguments drop a TypeError if only one argument is present
                     ti.start_timer()
-                    results[i] += func(args) # Pass one argument instead
+                    try:
+                        results[i] += func(args) # Pass one argument instead
+                    except TypeError: pass # NoneType was returned
             ti.end_timer()
-            times.append(ti.out_time(scientific))
+            times.append(ti.out_time(short))
     # Optionally output results in a table format
     if output:
         output_table(func.__name__,times,results)
@@ -93,20 +99,24 @@ def measure(func, args=None, repeat=3,scientific=True,output=True):
 
 # Temporarily suppress print statements
 @contextmanager
-def suppress_stdout():
+def suppress_stdout(canPrint):
     """
     Temporarily stops stdout from working by redirecting it to dnull,
     used by measure to stop print statements in functions causing clutter
     Use:
         Put anything you need suppressed in a 'with suppress_stdout():' block
     """
-    with open(devnull,"w") as dnull:
-        old_stdout = sys.stdout
-        try:
-            sys.stdout = dnull
-            yield
-        finally:
-            sys.stdout = old_stdout
+    if not canPrint:
+        with open(devnull,"w") as dnull:
+            old_stdout = sys.stdout
+            try:
+                sys.stdout = dnull
+                yield
+            finally:
+                sys.stdout = old_stdout
+    else:
+        yield
 
 if __name__ == "__main__":
+    #measure(print,"Hello World",3,canPrint=True)
     print("Do not run this directly, import it in your own function - timed.py")
